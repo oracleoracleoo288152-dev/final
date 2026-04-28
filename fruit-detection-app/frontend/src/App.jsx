@@ -2,14 +2,27 @@ import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
 import { Camera, History, Scan } from 'lucide-react';
 import Home from './pages/Home';
 import HistoryPage from './pages/History';
+import fruitVideo from './assets/fruit.mp4';
 
 function Layout({ children }) {
   return (
     <div className="app-container">
+      {/* Background Video Elements */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="background-video"
+      >
+        <source src={fruitVideo} type="video/mp4" />
+      </video>
+      <div className="video-overlay"></div>
+
       <nav className="navbar glass">
         <div className="nav-brand">
           <Scan size={32} color="#8b5cf6" />
-          <span className="text-gradient">FruitAI</span>
+          <span className="text-gradient">Fruit & vegetable detection</span>
         </div>
         <div className="nav-links">
           <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>

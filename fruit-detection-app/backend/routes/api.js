@@ -5,6 +5,13 @@ const path = require('path');
 const fs = require('fs');
 const { exec } = require('child_process');
 const Detection = require('../models/Detection');
+const cloudinary = require('cloudinary').v2;
+
+cloudinary.config({
+  cloud_name: 'dfiimeu41',
+  api_key: '412842467473627',
+  api_secret: 'cT1P1Ho4MLQ_lnLdXzEFloTMxMg'
+});
 
 // Ensure uploads directory exists
 const uploadDir = path.join(__dirname, '../uploads');
@@ -54,21 +61,35 @@ router.post('/detect', upload.single('image'), async (req, res) => {
         const fruitName = result.fruitName;
         const confidence = parseFloat(result.confidence).toFixed(2);
         
-        // Create URL for the uploaded image
-        const imageUrl = `/uploads/${req.file.filename}`;
+        try {
+          // Upload to Cloudinary
+          const uploadResult = await cloudinary.uploader.upload(imagePath, {
+            folder: 'fruit-detection'
+          });
 
-        const newDetection = new Detection({
-          fruitName,
-          confidence,
-          imageUrl
-        });
+          const imageUrl = uploadResult.secure_url;
 
-        await newDetection.save();
+          const newDetection = new Detection({
+            fruitName,
+            confidence,
+            imageUrl
+          });
 
-        res.json({
-          message: 'Detection successful',
-          detection: newDetection
-        });
+          await newDetection.save();
+
+          // Clean up the local image file
+          if (fs.existsSync(imagePath)) {
+            fs.unlinkSync(imagePath);
+          }
+
+          res.json({
+            message: 'Detection successful',
+            detection: newDetection
+          });
+        } catch (uploadOrDbError) {
+          console.error('Cloudinary or DB Error:', uploadOrDbError);
+          return res.status(500).json({ error: 'Failed to process image and save to database' });
+        }
       } catch (parseError) {
         console.error('Parse Error:', parseError, 'Raw Output:', stdout);
         return res.status(500).json({ error: 'Failed to parse prediction result' });

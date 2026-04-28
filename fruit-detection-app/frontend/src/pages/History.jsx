@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Calendar, Tag, ChevronRight, AlertCircle } from 'lucide-react';
+import { Calendar, Tag, ChevronRight, AlertCircle, ChefHat } from 'lucide-react';
+import { getRecipeSuggestion } from '../utils/recipes';
 
 const API_URL = 'http://localhost:5000/api';
 const BACKEND_URL = 'http://localhost:5000'; // For images
@@ -82,6 +83,33 @@ export default function History() {
                   </div>
                   <ChevronRight size={20} color="var(--text-secondary)" style={{ opacity: 0.5 }} />
                 </div>
+                
+                {/* Recipe Suggestion embedded in History Card */}
+                {(() => {
+                  const recipe = getRecipeSuggestion(item.fruitName);
+                  if (!recipe) return null;
+                  return (
+                    <div style={{ 
+                      marginTop: '8px', 
+                      padding: '12px', 
+                      background: 'rgba(0,0,0,0.2)', 
+                      borderRadius: '12px', 
+                      border: '1px solid rgba(255,255,255,0.05)',
+                      borderLeft: `3px solid ${recipe.color || 'var(--accent-1)'}`
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                        <ChefHat size={14} color={recipe.color || "var(--accent-1)"} />
+                        <span style={{ fontSize: '0.75rem', fontWeight: 600, color: recipe.color || 'var(--accent-1)', textTransform: 'uppercase' }}>
+                          Suggested {recipe.type}
+                        </span>
+                      </div>
+                      <div style={{ color: 'white', fontWeight: 600, fontSize: '0.95rem' }}>{recipe.title}</div>
+                      <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginTop: '4px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                        {recipe.description}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           ))}
